@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana LP Planner — fees vs impermanent loss, with real CoinGecko data</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1><span class="lp">Solana LP Planner</span> — will the fees beat the impermanent loss?</h1>
+  <p>Pick a real Solana liquidity pool, see its live volume, TVL and price history from
+  CoinGecko, then simulate a liquidity position: projected fee income vs impermanent
+  loss, with every assumption shown. No wallet needed, nothing is signed, nothing
+  is traded — this is a planning tool.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Find a Solana pool</h2>
+    <p class="sub">Top pools for a token, live from CoinGecko onchain data (network: solana).
+    Click a row to open it in the planner.</p>
+    <div class="row" id="popular"></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="mintInput" placeholder="…or paste a Solana token mint address">
+      <button id="mintBtn">Show pools</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="searchInput" placeholder="…or search a token by name, e.g. bonk">
+      <button id="searchBtn" class="ghost">Search</button>
+    </div>
+    <div id="searchResults"></div>
+    <div id="status"></div>
+    <div style="overflow-x:auto">
+      <table id="poolTable" style="display:none">
+        <thead><tr>
+          <th>Pool</th><th>DEX</th><th>Price</th><th>TVL</th>
+          <th>Vol 24h</th><th>24h</th><th>Age</th><th>Fee APR*</th><th></th>
+        </tr></thead>
+        <tbody id="poolBody"></tbody>
+      </table>
+    </div>
+    <p class="small muted">* Fee APR = 24h volume × DEX fee ÷ TVL × 365. Rough, for screening only — the planner below uses 7-day average volume.</p>
+  </section>
+
+  <section class="card" id="detailSection" style="display:none">
+    <h2>2. Pool detail</h2>
+    <p class="sub" id="poolName">—</p>
+    <div class="row">
+      <button id="chartHourly" class="ghost">48h (hourly)</button>
+      <button id="chartDaily" class="ghost">30d (daily)</button>
+      <span class="small muted" id="chartNote"></span>
+    </div>
+    <canvas id="chart" width="1000" height="220"></canvas>
+    <div class="grid" id="poolStats"></div>
+    <ul class="flags" id="riskFlags"></ul>
+  </section>
+
+  <section class="card" id="plannerSection" style="display:none">
+    <h2>3. LP planner — fees vs impermanent loss</h2>
+    <p class="sub">Constant-product 50/50 pool math. IL = 2·√r ÷ (1+r) − 1, where r is the
+    price-ratio change of the base token. Fees = avg daily volume × fee% ÷ TVL.</p>
+    <div class="row">
+      <div class="field"><label>Investment (USD)</label><input type="number" id="invInput" value="1000" min="10" step="10"></div>
+      <div class="field"><label>Holding period (days)</label><input type="number" id="daysInput" value="30" min="1" step="1"></div>
+      <div class="field"><label>Pool fee % (DEX standard)</label><input type="number" id="feeInput" value="0.25" min="0" max="5" step="0.01"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:2">
+        <label>Price scenario — base token moves <span id="scenarioLabel">+0%</span> vs quote over the period</label>
+        <input type="range" id="scenarioInput" min="-50" max="100" value="0" step="5">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="calcBtn">Calculate</button>
+      <button id="saveBtn" class="ghost">Save to decision log</button>
+    </div>
+    <div id="planResult"></div>
+  </section>
+
+  <section class="card" id="compareSection" style="display:none">
+    <h2>4. Compare pools</h2>
+    <p class="sub">Tick up to 3 pools in the table above to compare them side by side.</p>
+    <div style="overflow-x:auto"><table id="compareTable"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>5. Wallet check (read-only, Solana)</h2>
+    <p class="sub">Paste a Solana wallet address to see its SOL balance and whether it already
+    holds the two tokens of the selected pool. Read-only via public Solana RPC —
+    no connection, no signature, no transaction.</p>
+    <div class="row">
+      <input type="text" id="walletInput" placeholder="Solana wallet address">
+      <button id="walletBtn" class="ghost">Check wallet</button>
+    </div>
+    <div id="walletResult" style="margin-top:10px"></div>
+  </section>
+
+  <section class="card">
+    <h2>6. Decision log</h2>
+    <p class="sub">Every plan you save lands here (stored only in this browser). A record of
+    what you decided, and why — so a decision can be reviewed later instead of
+    re-made from memory.</p>
+    <div id="decisionLog"></div>
+    <div class="row" style="margin-top:10px"><button id="clearLogBtn" class="ghost">Clear log</button></div>
+  </section>
+</main>
+<footer>
+  Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>
+  (onchain API, Solana network) · Solana balances via public Solana JSON-RPC ·
+  Solana LP Planner, built for the Long Tail: CoinGecko API Hackathon on Solana ·
+  This tool plans positions. It does not trade, hold funds, or give financial advice.
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
