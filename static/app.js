@@ -399,7 +399,7 @@ function renderLog() {
   const log = loadLog();
   $("decisionLog").innerHTML = log.length ? log.slice().reverse().map((d) =>
     `<div class="logitem"><span class="t">${new Date(d.ts).toLocaleString()}</span><br>
-    <strong>${d.pool}</strong> — $${d.inv} for ${d.days}d at ${d.fee}% fee, ${d.move >= 0 ? "+" : ""}${d.move}% move →
+    <strong>${d.pool}</strong> — $${d.inv} for ${d.days}d at ${d.feePct}% fee, ${d.move >= 0 ? "+" : ""}${d.move}% move →
     fees ${fmtUSD(d.fees)}, IL ${fmtUSD(d.ilLoss)}, net <span class="${d.net >= 0 ? "pos" : "neg"}">${fmtUSD(d.net)}</span>
     (${d.good ? "fees cover IL" : "fees don't cover IL"})</div>`).join("")
     : "<p class='muted'>Nothing saved yet. Run the planner, then save the plan.</p>";
